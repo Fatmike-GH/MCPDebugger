@@ -13,7 +13,7 @@ namespace MCP.Server.Tests.McpTools.Results
       var context = new CONTEXT { EFlags = 0x246 };
 
       // Act
-      var result = new BreakpointResult(context, null);
+      var result = new BreakpointResult(context);
 
       // Assert
       Assert.That(result.Context.EFlags, Is.EqualTo(0x246u));

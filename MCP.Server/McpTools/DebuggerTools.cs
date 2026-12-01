@@ -77,11 +77,9 @@ namespace MCP.Server.McpTools
           throw new McpException($"Debugger_Start failed. Error: {error}");
         }
 
-        var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
-
         this.Started = true;
         return new DebuggerStartResult(processId, threadId, AddressValue.ToUnsigned(imageBase),
-                                       AddressValue.ToUnsigned(entryPoint), context, instruction);
+                                       AddressValue.ToUnsigned(entryPoint), context);
       });
     }
 
@@ -128,8 +126,7 @@ namespace MCP.Server.McpTools
         ThrowIfInitialized();
         this.Initialized = true;
         CONTEXT context = await _executionControl.ContinueToEntryPointAsync();
-        var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
-        return new BreakpointResult(context, instruction);
+        return new BreakpointResult(context);
       });
     }
 
@@ -147,8 +144,7 @@ namespace MCP.Server.McpTools
       {
         ThrowIfNotReady();
         CONTEXT context = await _executionControl.ContinueToBreakpointAsync((nint)va);
-        var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
-        return new BreakpointResult(context, instruction);
+        return new BreakpointResult(context);
       });
     }
 
@@ -172,8 +168,7 @@ namespace MCP.Server.McpTools
         var moduleHandle = _debuggerService.GetRemoteModuleHandle(processId, moduleName);
         var address = _debuggerService.GetRemoteProcAddress(processId, moduleHandle, functionName);
         CONTEXT context = await _executionControl.ContinueToBreakpointAsync(address);
-        var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
-        return new BreakpointResult(context, instruction);
+        return new BreakpointResult(context);
       });
     }
 
@@ -190,8 +185,7 @@ namespace MCP.Server.McpTools
       {
         ThrowIfNotReady();
         CONTEXT context = await _executionControl.StepIntoAsync();
-        var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
-        return new BreakpointResult(context, instruction);
+        return new BreakpointResult(context);
       });
     }
 
@@ -208,8 +202,7 @@ namespace MCP.Server.McpTools
       {
         ThrowIfNotReady();
         CONTEXT context = await _executionControl.StepOverAsync();
-        var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
-        return new BreakpointResult(context, instruction);
+        return new BreakpointResult(context);
       });
     }
 

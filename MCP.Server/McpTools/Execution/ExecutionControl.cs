@@ -1,5 +1,4 @@
 using MCP.Debugger;
-using MCP.Debugger.Types.Disassembler;
 using MCP.Debugger.Types.EventArgs;
 using MCP.Debugger.Types.Interop;
 using MCP.Server.Interfaces.McpTools.Execution;
@@ -111,12 +110,6 @@ namespace MCP.Server.McpTools.Execution
     {
       return RunSingleStepAsync(_debuggerService.StepOver,
                                 "A timeout occurred before step-over finished.");
-    }
-
-    /// <inheritdoc/>
-    public Instruction DisassembleInstruction(nint va)
-    {
-      return _debuggerService.Disassemble(va, 16)?.FirstOrDefault();
     }
 
     /// <summary>Issues a step command and waits for the single-step stop it leads to.</summary>

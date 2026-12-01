@@ -1,4 +1,5 @@
 #include "DebuggerThread.h"
+#include "DebuggeeWindowStartupInfo.h"
 #include ".\Interfaces\IDebuggerCommandQueue.h"
 #include <memory>
 #include <utility>
@@ -16,7 +17,7 @@ namespace MCP::Native::Debugger
     Stop();
   }
 
-  bool DebuggerThread::Start(const std::string& path)
+  bool DebuggerThread::Start(const std::string& path, DebuggeeWindow window)
   {
     if (!Is(State::Stopped))
     {
@@ -26,7 +27,7 @@ namespace MCP::Native::Debugger
     SetState(State::Starting);
     ResetMembers();
 
-    if (!LaunchThread(path))
+    if (!LaunchThread(path, window))
     {
       SetState(State::Stopped);
       return false;
@@ -140,11 +141,11 @@ namespace MCP::Native::Debugger
     _processInfo = {};
   }
 
-  bool DebuggerThread::LaunchThread(const std::string& path)
+  bool DebuggerThread::LaunchThread(const std::string& path, DebuggeeWindow window)
   {
     try
     {
-      _thread = std::thread(&DebuggerThread::ThreadMain, this, path);
+      _thread = std::thread(&DebuggerThread::ThreadMain, this, path, window);
       return true;
     }
     catch (...)
@@ -163,9 +164,9 @@ namespace MCP::Native::Debugger
     return success;
   }
 
-  void DebuggerThread::ThreadMain(std::string path)
+  void DebuggerThread::ThreadMain(std::string path, DebuggeeWindow window)
   {
-    if (!CreateDebugSession(path))
+    if (!CreateDebugSession(path, window))
     {
       _startupWaiter.Wakeup(false);
       SetState(State::Stopped);
@@ -177,10 +178,10 @@ namespace MCP::Native::Debugger
     SetState(State::Stopped);
   }
 
-  bool DebuggerThread::CreateDebugSession(const std::string& path)
+  bool DebuggerThread::CreateDebugSession(const std::string& path, DebuggeeWindow window)
   {
     DebugSetProcessKillOnExit(TRUE);
-    if (!Launch(path))
+    if (!Launch(path, window))
     {
       return false;
     }
@@ -192,11 +193,10 @@ namespace MCP::Native::Debugger
     return true;
   }
 
-  bool DebuggerThread::Launch(const std::string& path)
+  bool DebuggerThread::Launch(const std::string& path, DebuggeeWindow window)
   {
     _processInfo = {};
-    STARTUPINFOA startInfo = {};
-    startInfo.cb = sizeof(STARTUPINFOA);
+    STARTUPINFOA startInfo = CreateDebuggeeStartupInfo(window);
 
     if (CreateProcessA(path.c_str(), NULL, NULL, NULL, FALSE, DEBUG_ONLY_THIS_PROCESS | CREATE_NEW_CONSOLE, NULL, NULL, &startInfo, &_processInfo))
     {

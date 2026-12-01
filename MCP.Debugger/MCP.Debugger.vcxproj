@@ -60,6 +60,7 @@
     <ClCompile Include="Native\Debugger\DebugEventHandler\UnloadDllEventHandler.cpp" />
     <ClCompile Include="Native\Debugger\Debugger.cpp" />
     <ClCompile Include="Native\Debugger\DebuggeeBreakIn.cpp" />
+    <ClCompile Include="Native\Debugger\DebuggeeWindowStartupInfo.cpp" />
     <ClCompile Include="Native\Debugger\DebuggerCommandQueue.cpp" />
     <ClCompile Include="Native\Debugger\DebuggerThread.cpp" />
     <ClCompile Include="Native\Disassembler\Disassembler.cpp" />
@@ -137,6 +138,8 @@
     <ClInclude Include="Native\Debugger\DebugEventHandler\UnloadDllEventHandler.h" />
     <ClInclude Include="Native\Debugger\Debugger.h" />
     <ClInclude Include="Native\Debugger\DebuggeeBreakIn.h" />
+    <ClInclude Include="Native\Debugger\DebuggeeWindow.h" />
+    <ClInclude Include="Native\Debugger\DebuggeeWindowStartupInfo.h" />
     <ClInclude Include="Native\Debugger\DebuggerCommandQueue.h" />
     <ClInclude Include="Native\Debugger\DebuggerThread.h" />
     <ClInclude Include="Native\Debugger\Interfaces\BreakpointEventArgs.h" />

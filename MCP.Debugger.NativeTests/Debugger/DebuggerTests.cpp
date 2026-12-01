@@ -18,6 +18,7 @@ namespace MCP::Native::Tests::Debugger
   using MCP::Native::Debugger::Commands::DisassembleResult;
   using MCP::Native::Debugger::Commands::ReadMemoryResult;
   using MCP::Native::Debugger::Commands::TryResolveStringResult;
+  using MCP::Native::Debugger::DebuggeeWindow;
   using MCP::Native::Debugger::DebugEventHandler::ProcessInfo;
   using MCP::Native::Debugger::Interfaces::IDebuggerSession;
   using MCP::Native::Tests::Mocks::Debugger::Interfaces::MockDebuggerEventHandler;
@@ -95,7 +96,7 @@ namespace MCP::Native::Tests::Debugger
     {
       EXPECT_CALL(*_executableValidator, Validate(Path, _)).WillOnce(Return(true));
       EXPECT_CALL(*_sessionFactory, CreateSession(Ref(_eventHandler))).WillOnce(Return(ByMove(CreateSession())));
-      EXPECT_CALL(_thread, Start(Path)).WillOnce(DoAll(Assign(&_threadRunning, true), Return(true)));
+      EXPECT_CALL(_thread, Start(Path, Window)).WillOnce(DoAll(Assign(&_threadRunning, true), Return(true)));
       EXPECT_CALL(_thread, IsRunning()).WillRepeatedly(ReturnPointee(&_threadRunning));
       EXPECT_CALL(_thread, Stop()).WillOnce(DoAll(Assign(&_threadRunning, false), Return(CommandResult(true))));
     }
@@ -105,7 +106,7 @@ namespace MCP::Native::Tests::Debugger
     {
       ExpectSuccessfulStart();
       std::string error;
-      ASSERT_TRUE(_debugger->Start(Path, error));
+      ASSERT_TRUE(_debugger->Start(Path, Window, error));
     }
 
     /// <summary>
@@ -116,10 +117,10 @@ namespace MCP::Native::Tests::Debugger
     {
       EXPECT_CALL(*_executableValidator, Validate(Path, _)).WillOnce(Return(true));
       EXPECT_CALL(*_sessionFactory, CreateSession(Ref(_eventHandler))).WillOnce(Return(ByMove(CreateSession())));
-      EXPECT_CALL(_thread, Start(Path)).WillOnce(Return(false));
+      EXPECT_CALL(_thread, Start(Path, Window)).WillOnce(Return(false));
       EXPECT_CALL(_thread, IsRunning()).WillRepeatedly(Return(false));
       std::string error;
-      ASSERT_FALSE(_debugger->Start(Path, error));
+      ASSERT_FALSE(_debugger->Start(Path, Window, error));
     }
 
     OperationResults CallEveryOperation()
@@ -184,6 +185,7 @@ namespace MCP::Native::Tests::Debugger
     static constexpr DWORD_PTR EntryPoint = 0x401230;
     static constexpr DWORD_PTR ImageBase = 0x400000;
     const std::string Path = "Example.exe";
+    static constexpr DebuggeeWindow Window = DebuggeeWindow::Normal;
 
     // The doubles the debugger borrows are declared before the debugger, so they outlive it: the debugger
     // stops a running thread in its destructor.
@@ -229,16 +231,32 @@ namespace MCP::Native::Tests::Debugger
     Sequence startOrder;
     EXPECT_CALL(*_executableValidator, Validate(Path, _)).InSequence(startOrder).WillOnce(Return(true));
     EXPECT_CALL(*_sessionFactory, CreateSession(Ref(_eventHandler))).InSequence(startOrder).WillOnce(Return(ByMove(CreateSession())));
-    EXPECT_CALL(_thread, Start(Path)).InSequence(startOrder).WillOnce(Return(true));
+    EXPECT_CALL(_thread, Start(Path, Window)).InSequence(startOrder).WillOnce(Return(true));
     EXPECT_CALL(_thread, IsRunning()).WillRepeatedly(Return(false));
     std::string error = "unchanged";
 
     // Act
-    bool started = _debugger->Start(Path, error);
+    bool started = _debugger->Start(Path, Window, error);
 
     // Assert
     EXPECT_TRUE(started);
     EXPECT_EQ("unchanged", error);
+  }
+
+  TEST_F(DebuggerTests, StartHandsTheRequestedDebuggeeWindowToTheThread)
+  {
+    // Arrange
+    EXPECT_CALL(*_executableValidator, Validate(Path, _)).WillOnce(Return(true));
+    EXPECT_CALL(*_sessionFactory, CreateSession(Ref(_eventHandler))).WillOnce(Return(ByMove(CreateSession())));
+    EXPECT_CALL(_thread, Start(Path, DebuggeeWindow::MinimizedWithoutFocus)).WillOnce(Return(true));
+    EXPECT_CALL(_thread, IsRunning()).WillRepeatedly(Return(false));
+    std::string error;
+
+    // Act
+    bool started = _debugger->Start(Path, DebuggeeWindow::MinimizedWithoutFocus, error);
+
+    // Assert: the strict thread double fails the test when it is started with another window mode.
+    EXPECT_TRUE(started);
   }
 
   TEST_F(DebuggerTests, StartCreatesNoSessionAndReturnsTheErrorOfTheValidatorWhenTheExecutableIsRejected)
@@ -249,7 +267,7 @@ namespace MCP::Native::Tests::Debugger
     std::string error;
 
     // Act
-    bool started = _debugger->Start(Path, error);
+    bool started = _debugger->Start(Path, Window, error);
 
     // Assert: the strict factory double fails the test if a session is asked for.
     EXPECT_FALSE(started);
@@ -263,12 +281,12 @@ namespace MCP::Native::Tests::Debugger
     // Arrange
     EXPECT_CALL(*_executableValidator, Validate(Path, _)).WillOnce(Return(true));
     EXPECT_CALL(*_sessionFactory, CreateSession(Ref(_eventHandler))).WillOnce(Return(ByMove(CreateSession())));
-    EXPECT_CALL(_thread, Start(Path)).WillOnce(Return(false));
+    EXPECT_CALL(_thread, Start(Path, Window)).WillOnce(Return(false));
     EXPECT_CALL(_thread, IsRunning()).WillRepeatedly(Return(false));
     std::string error;
 
     // Act
-    bool started = _debugger->Start(Path, error);
+    bool started = _debugger->Start(Path, Window, error);
 
     // Assert
     EXPECT_FALSE(started);
@@ -282,7 +300,7 @@ namespace MCP::Native::Tests::Debugger
     std::string error;
 
     // Act
-    bool started = _debugger->Start(Path, error);
+    bool started = _debugger->Start(Path, Window, error);
 
     // Assert: validator, factory and thread expect one start only and fail the test on a second one.
     EXPECT_FALSE(started);
@@ -299,7 +317,7 @@ namespace MCP::Native::Tests::Debugger
     std::string error;
 
     // Act
-    bool started = _debugger->Start(Path, error);
+    bool started = _debugger->Start(Path, Window, error);
 
     // Assert: the factory was expected twice, once per start.
     EXPECT_TRUE(started);

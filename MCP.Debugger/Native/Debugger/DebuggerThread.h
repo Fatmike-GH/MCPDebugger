@@ -27,7 +27,7 @@ namespace MCP::Native::Debugger
     explicit DebuggerThread(std::unique_ptr<Interfaces::IDebugThreadServicesFactory> servicesFactory);
     ~DebuggerThread() override;
 
-    bool Start(const std::string& path) override;
+    bool Start(const std::string& path, DebuggeeWindow window) override;
     
     Commands::CommandResult Stop() override;
     Commands::CommandResult Continue() override;
@@ -53,13 +53,13 @@ namespace MCP::Native::Debugger
     };
 
     void ResetMembers();
-    bool LaunchThread(const std::string& path);
+    bool LaunchThread(const std::string& path, DebuggeeWindow window);
     bool WaitForInitialization();
     void WaitForDebuggerThread();
 
-    void ThreadMain(std::string path);
-    bool CreateDebugSession(const std::string& path);
-    bool Launch(const std::string& path);
+    void ThreadMain(std::string path, DebuggeeWindow window);
+    bool CreateDebugSession(const std::string& path, DebuggeeWindow window);
+    bool Launch(const std::string& path, DebuggeeWindow window);
     void RunDebugLoop();
     void CleanupDebugSession();
 

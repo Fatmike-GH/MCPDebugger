@@ -37,6 +37,7 @@
     <ClCompile Include="..\MCP.Debugger\Native\Debugger\DebugEventHandler\DebugEventStorage.cpp" />
     <ClCompile Include="..\MCP.Debugger\Native\Debugger\DebugEventHandler\ExceptionEventHandler.cpp" />
     <ClCompile Include="..\MCP.Debugger\Native\Debugger\Debugger.cpp" />
+    <ClCompile Include="..\MCP.Debugger\Native\Debugger\DebuggeeWindowStartupInfo.cpp" />
     <ClCompile Include="..\MCP.Debugger\Native\Debugger\DebuggerCommandQueue.cpp" />
     <ClCompile Include="..\MCP.Debugger\Native\Disassembler\Disassembler.cpp" />
     <ClCompile Include="..\MCP.Debugger\Native\Disassembler\SymbolResolver.cpp" />
@@ -50,6 +51,7 @@
     <ClCompile Include="Debugger\BreakpointManagerTests.cpp" />
     <ClCompile Include="Debugger\DebuggerCommandQueueTests.cpp" />
     <ClCompile Include="Debugger\DebuggerTests.cpp" />
+    <ClCompile Include="Debugger\DebuggeeWindowStartupInfoTests.cpp" />
     <ClCompile Include="Debugger\Commands\ContinueCommandTests.cpp" />
     <ClCompile Include="Debugger\Commands\DisassembleCommandTests.cpp" />
     <ClCompile Include="Debugger\Commands\ReadMemoryCommandTests.cpp" />

@@ -1,4 +1,3 @@
-using MCP.Debugger.Types.Disassembler;
 using MCP.Debugger.Types.Interop;
 using ModelContextProtocol;
 
@@ -75,10 +74,5 @@ namespace MCP.Server.Interfaces.McpTools.Execution
     /// through the returned task.
     /// </exception>
     Task<CONTEXT> StepOverAsync();
-
-    /// <summary>Disassembles the instruction at an address.</summary>
-    /// <param name="va">Absolute virtual address of the instruction.</param>
-    /// <returns>The instruction; null when nothing could be disassembled there.</returns>
-    Instruction DisassembleInstruction(nint va);
   }
 }

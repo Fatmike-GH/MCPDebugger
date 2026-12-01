@@ -20,6 +20,12 @@ namespace MCP.Server.IntegrationTests.TestHelpers
     /// <summary>File name of the server executable.</summary>
     private const string ExecutableFileName = "MCP.Server.exe";
 
+    /// <summary>
+    /// The server's command-line argument that starts every debuggee minimized and without the keyboard focus.
+    /// Written out here because this project tests the built server as a client does and has no reference to it.
+    /// </summary>
+    private const string MinimizeDebuggeeArgument = "--minimize-debuggee";
+
     /// <summary>The client connected to the server process.</summary>
     private readonly McpClient _client;
 
@@ -43,7 +49,11 @@ namespace MCP.Server.IntegrationTests.TestHelpers
       }
     }
 
-    /// <summary>Starts the server and connects a client to it (the MCP initialize handshake).</summary>
+    /// <summary>
+    /// Starts the server and connects a client to it (the MCP initialize handshake). The server is told to start
+    /// every debuggee with its console window minimized and without the keyboard focus, so a test run does not
+    /// take the focus from the person working on the machine.
+    /// </summary>
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <returns>The session with the running server.</returns>
     public static async Task<ServerSession> StartAsync(CancellationToken cancellationToken)
@@ -51,6 +61,7 @@ namespace MCP.Server.IntegrationTests.TestHelpers
       var transport = new StdioClientTransport(new StdioClientTransportOptions
       {
         Command = ExecutablePath,
+        Arguments = new[] { MinimizeDebuggeeArgument },
         Name = "Integration tests",
       });
       McpClient client = await McpClient.CreateAsync(transport, cancellationToken: cancellationToken);

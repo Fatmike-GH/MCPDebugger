@@ -6,6 +6,7 @@
 #include "..\Commands\DisassembleResult.h"
 #include "..\Commands\ReadMemoryResult.h"
 #include "..\Commands\TryResolveStringResult.h"
+#include "..\DebuggeeWindow.h"
 
 namespace MCP::Native::ProcessExplorer::Interfaces
 {
@@ -34,9 +35,10 @@ namespace MCP::Native::Debugger::Interfaces
 
     /// <summary>
     /// Starts a session. False with the reason in error when a session is already running, the file is not a
-    /// native executable of this build's bitness or the process could not be started.
+    /// native executable of this build's bitness or the process could not be started. The debuggee's console
+    /// window is shown as window says.
     /// </summary>
-    virtual bool Start(const std::string& path, std::string& error) = 0;
+    virtual bool Start(const std::string& path, DebuggeeWindow window, std::string& error) = 0;
 
     virtual Commands::CommandResult Stop() = 0;
     virtual Commands::CommandResult Continue() = 0;

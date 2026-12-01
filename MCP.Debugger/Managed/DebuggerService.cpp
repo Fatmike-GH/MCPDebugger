@@ -18,11 +18,13 @@ using namespace System::Runtime::InteropServices;
 
 namespace MCP::Debugger
 {
-  DebuggerService::DebuggerService(IDispatcher^ dispatcher, INativeDebuggerHost^ host, IDebuggerEventSource^ events)
+  DebuggerService::DebuggerService(IDispatcher^ dispatcher, INativeDebuggerHost^ host, IDebuggerEventSource^ events,
+                                   MCP::Native::Debugger::DebuggeeWindow window)
   {
     _dispatcher = dispatcher;
     _host = host;
     _events = events;
+    _window = window;
 
     _events->ExitProcess += gcnew System::EventHandler<MCP::Debugger::Types::EventArgs::ExitProcessEventArgs^>(this, &DebuggerService::OnExitProcess);
     _events->SystemBreakpoint += gcnew System::EventHandler<MCP::Debugger::Types::EventArgs::BreakpointEventArgs^>(this, &DebuggerService::OnSystemBreakpoint);
@@ -47,7 +49,7 @@ namespace MCP::Debugger
     std::string nPath = msclr::interop::marshal_as<std::string>(path);
     std::string nError;
 
-    if (!_host->Debugger->Start(nPath, nError))
+    if (!_host->Debugger->Start(nPath, _window, nError))
     {
       error = msclr::interop::marshal_as<System::String^>(nError);
       return false;

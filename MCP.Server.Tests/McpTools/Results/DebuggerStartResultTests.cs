@@ -13,7 +13,7 @@ namespace MCP.Server.Tests.McpTools.Results
       var context = new CONTEXT { EFlags = 0x246 };
 
       // Act
-      var result = new DebuggerStartResult(4711, 12, 0x400000, 0x401000, context, null);
+      var result = new DebuggerStartResult(4711, 12, 0x400000, 0x401000, context);
 
       // Assert
       Assert.That(result.ProcessId, Is.EqualTo(4711u));

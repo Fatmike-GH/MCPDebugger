@@ -123,6 +123,9 @@
     <ClCompile Include="Native\Debugger\DebuggerThread.cpp">
       <Filter>Native\Debugger</Filter>
     </ClCompile>
+    <ClCompile Include="Native\Debugger\DebuggeeWindowStartupInfo.cpp">
+      <Filter>Native\Debugger</Filter>
+    </ClCompile>
     <ClCompile Include="Native\Debugger\Breakpoint.cpp">
       <Filter>Native\Debugger</Filter>
     </ClCompile>
@@ -360,6 +363,12 @@
       <Filter>Native\Debugger</Filter>
     </ClInclude>
     <ClInclude Include="Native\Debugger\DebuggerThread.h">
+      <Filter>Native\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Native\Debugger\DebuggeeWindow.h">
+      <Filter>Native\Debugger</Filter>
+    </ClInclude>
+    <ClInclude Include="Native\Debugger\DebuggeeWindowStartupInfo.h">
       <Filter>Native\Debugger</Filter>
     </ClInclude>
     <ClInclude Include="Native\Debugger\Interfaces\IDebuggerEventHandler.h">

@@ -19,10 +19,20 @@ namespace MCP::Debugger
 {
   IServiceCollection^ DebuggerServiceCollectionExtensions::AddDebuggerService(IServiceCollection^ services)
   {
+    return AddDebuggerService(services, MCP::Debugger::Types::Launch::DebuggeeWindow::Normal);
+  }
+
+  IServiceCollection^ DebuggerServiceCollectionExtensions::AddDebuggerService(IServiceCollection^ services,
+                                                                             MCP::Debugger::Types::Launch::DebuggeeWindow window)
+  {
     if (services == nullptr)
     {
       throw gcnew System::ArgumentNullException("services");
     }
+
+    // Translated here and not when the service is created: an undefined mode fails at registration, where the
+    // caller's mistake is, and not at the first use of the container.
+    DebuggerServiceFactory^ serviceFactory = gcnew DebuggerServiceFactory(ToNativeDebuggeeWindow(window));
 
     // Registered with factory methods: the constructors take types the container must not create by itself
     // (native objects, non-public classes). Both type arguments are given, because the overloads that take a
@@ -32,7 +42,20 @@ namespace MCP::Debugger
     ServiceCollectionServiceExtensions::AddSingleton<INativeDebuggerHost^, NativeDebuggerHost^>(
       services, gcnew System::Func<System::IServiceProvider^, NativeDebuggerHost^>(&DebuggerServiceCollectionExtensions::CreateNativeDebuggerHost));
     return ServiceCollectionServiceExtensions::AddSingleton<IDebuggerService^, DebuggerService^>(
-      services, gcnew System::Func<System::IServiceProvider^, DebuggerService^>(&DebuggerServiceCollectionExtensions::CreateDebuggerService));
+      services, gcnew System::Func<System::IServiceProvider^, DebuggerService^>(serviceFactory, &DebuggerServiceFactory::CreateDebuggerService));
+  }
+
+  MCP::Native::Debugger::DebuggeeWindow DebuggerServiceCollectionExtensions::ToNativeDebuggeeWindow(MCP::Debugger::Types::Launch::DebuggeeWindow window)
+  {
+    switch (window)
+    {
+    case MCP::Debugger::Types::Launch::DebuggeeWindow::Normal:
+      return MCP::Native::Debugger::DebuggeeWindow::Normal;
+    case MCP::Debugger::Types::Launch::DebuggeeWindow::MinimizedWithoutFocus:
+      return MCP::Native::Debugger::DebuggeeWindow::MinimizedWithoutFocus;
+    default:
+      throw gcnew System::ArgumentOutOfRangeException("window", window, "Unknown debuggee window mode.");
+    }
   }
 
   DebuggerEventRelay^ DebuggerServiceCollectionExtensions::CreateDebuggerEventRelay(System::IServiceProvider^ provider)
@@ -54,7 +77,12 @@ namespace MCP::Debugger
     return gcnew NativeDebuggerHost(std::move(eventHandler), std::move(debugger));
   }
 
-  DebuggerService^ DebuggerServiceCollectionExtensions::CreateDebuggerService(System::IServiceProvider^ provider)
+  DebuggerServiceFactory::DebuggerServiceFactory(MCP::Native::Debugger::DebuggeeWindow window)
+    : _window(window)
+  {
+  }
+
+  DebuggerService^ DebuggerServiceFactory::CreateDebuggerService(System::IServiceProvider^ provider)
   {
     // The container disposes its singletons in reverse order of creation. The service is created after the
     // collaborators it asks for here, so it is disposed before the owner of the native debugger.
@@ -62,6 +90,6 @@ namespace MCP::Debugger
     INativeDebuggerHost^ host = ServiceProviderServiceExtensions::GetRequiredService<INativeDebuggerHost^>(provider);
     IDebuggerEventSource^ events = ServiceProviderServiceExtensions::GetRequiredService<DebuggerEventRelay^>(provider);
 
-    return gcnew DebuggerService(dispatcher, host, events);
+    return gcnew DebuggerService(dispatcher, host, events, _window);
   }
 }

@@ -28,7 +28,7 @@ namespace MCP::Native::Debugger
     return _session && _session->GetDebuggerThread().IsRunning();
   }
 
-  bool Debugger::Start(const std::string& path, std::string& error)
+  bool Debugger::Start(const std::string& path, DebuggeeWindow window, std::string& error)
   {
     if (IsRunning())
     {
@@ -43,7 +43,7 @@ namespace MCP::Native::Debugger
 
     // Replaces the last session: its thread is not running any more and is joined when it is released.
     _session = _sessionFactory->CreateSession(_eventHandler);
-    if (!_session->GetDebuggerThread().Start(path))
+    if (!_session->GetDebuggerThread().Start(path, window))
     {
       error = "The debugger could not be started.";
       return false;

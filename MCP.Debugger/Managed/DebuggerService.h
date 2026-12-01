@@ -1,6 +1,7 @@
 #pragma once
 
 #include ".\Interfaces\IDebuggerService.h"
+#include "..\Native\Debugger\DebuggeeWindow.h"
 
 using namespace System;
 using namespace System::Collections::Generic;
@@ -42,7 +43,9 @@ namespace MCP::Debugger
     /// <param name="dispatcher">Decides the thread the handlers of the service's events run on.</param>
     /// <param name="host">Gives access to the native debugger every call is passed to.</param>
     /// <param name="events">The source of the debugger events the service passes on to its own subscribers.</param>
-    DebuggerService(IDispatcher^ dispatcher, INativeDebuggerHost^ host, IDebuggerEventSource^ events);
+    /// <param name="window">How the console window of every debuggee the service launches is shown.</param>
+    DebuggerService(IDispatcher^ dispatcher, INativeDebuggerHost^ host, IDebuggerEventSource^ events,
+                    MCP::Native::Debugger::DebuggeeWindow window);
 
   public:
     /// <summary>
@@ -103,5 +106,6 @@ namespace MCP::Debugger
     MCP::Debugger::IDispatcher^ _dispatcher;
     MCP::Debugger::INativeDebuggerHost^ _host;
     MCP::Debugger::IDebuggerEventSource^ _events;
+    MCP::Native::Debugger::DebuggeeWindow _window;
   };
 }

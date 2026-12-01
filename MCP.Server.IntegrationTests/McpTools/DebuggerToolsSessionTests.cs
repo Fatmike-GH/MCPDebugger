@@ -191,6 +191,24 @@ namespace MCP.Server.IntegrationTests.McpTools
       Assert.That(ServerSession.Text(result), Does.EndWith("Debugger already started."));
     }
 
+    [Test, CancelAfter(ServerSession.TimeoutMilliseconds)]
+    public async Task Start_ServerStartedWithMinimizeArgument_ConsoleWindowIsMinimizedAndNotForeground(CancellationToken cancellationToken)
+    {
+      // Arrange: the session starts the server with the argument for minimized debuggees.
+      await using ServerSession server = await ServerSession.StartAsync(cancellationToken);
+
+      // Act
+      JsonElement start = await StartSampleTargetAsync(server, cancellationToken);
+      Success(await server.CallAsync(ToolNames.ContinueToEntryPoint, NoArguments, cancellationToken));
+
+      // Assert
+      int processId = (int)start.GetProperty("processId").GetUInt32();
+      IntPtr window = ConsoleWindow.Find(processId);
+      Assert.That(window, Is.Not.EqualTo(IntPtr.Zero), "The debuggee has no console window at its entry point.");
+      Assert.That(ConsoleWindow.IsMinimized(window), Is.True);
+      Assert.That(ConsoleWindow.IsForeground(window), Is.False);
+    }
+
     /// <summary>Lets the server start a debugging session of the sample target.</summary>
     /// <param name="server">A server without a session.</param>
     /// <param name="cancellationToken">Cancels the call.</param>

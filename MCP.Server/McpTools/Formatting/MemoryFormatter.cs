@@ -20,7 +20,6 @@ namespace MCP.Server.McpTools.Formatting
         WriteIndented = false,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
       };
-      _jsonSerializerOptions.Converters.Add(new IntPtrConverter());
       _jsonSerializerOptions.Converters.Add(new ByteArrayAsNumbersConverter());
     }
 

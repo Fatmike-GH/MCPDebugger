@@ -102,6 +102,9 @@
     <ClCompile Include="..\MCP.Debugger\Native\Debugger\Debugger.cpp">
       <Filter>Production sources under test</Filter>
     </ClCompile>
+    <ClCompile Include="..\MCP.Debugger\Native\Debugger\DebuggeeWindowStartupInfo.cpp">
+      <Filter>Production sources under test</Filter>
+    </ClCompile>
     <ClCompile Include="..\MCP.Debugger\Native\PEFile\ExecutableValidator.cpp">
       <Filter>Production sources under test</Filter>
     </ClCompile>
@@ -170,6 +173,9 @@
       <Filter>ProcessExplorer</Filter>
     </ClCompile>
     <ClCompile Include="Debugger\DebuggerTests.cpp">
+      <Filter>Debugger</Filter>
+    </ClCompile>
+    <ClCompile Include="Debugger\DebuggeeWindowStartupInfoTests.cpp">
       <Filter>Debugger</Filter>
     </ClCompile>
     <ClCompile Include="Debugger\BreakpointManagerTests.cpp">

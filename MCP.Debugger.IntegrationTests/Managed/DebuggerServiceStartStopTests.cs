@@ -39,6 +39,22 @@ namespace MCP.Debugger.IntegrationTests.Managed
     }
 
     [Test]
+    public async Task Start_RegisteredMinimizedWithoutFocus_ConsoleWindowIsMinimizedAndNotForeground()
+    {
+      // Arrange: the session registers the service with the minimized window mode.
+      using var session = new DebugSession();
+
+      // Act
+      await session.StartAtEntryPointAsync();
+
+      // Assert
+      IntPtr window = ConsoleWindow.Find(session.Debuggee.Id);
+      Assert.That(window, Is.Not.EqualTo(IntPtr.Zero), "The debuggee has no console window at its entry point.");
+      Assert.That(ConsoleWindow.IsMinimized(window), Is.True);
+      Assert.That(ConsoleWindow.IsForeground(window), Is.False);
+    }
+
+    [Test]
     public async Task Start_MissingFile_FailsWithErrorText()
     {
       // Arrange

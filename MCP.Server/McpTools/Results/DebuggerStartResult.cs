@@ -1,6 +1,4 @@
-﻿using MCP.Debugger.Types.Disassembler;
-
-namespace MCP.Server.McpTools.Results
+﻿namespace MCP.Server.McpTools.Results
 {
   public class DebuggerStartResult
   {
@@ -8,15 +6,13 @@ namespace MCP.Server.McpTools.Results
                                uint threadId,
                                ulong imageBase,
                                ulong entryPoint,
-                               MCP.Debugger.Types.Interop.CONTEXT context,
-                               Instruction instruction)
+                               MCP.Debugger.Types.Interop.CONTEXT context)
     {
       ProcessId = processId;
       ThreadId = threadId;
       ImageBase = imageBase;
       EntryPoint = entryPoint;
       Context = new ContextResult(context);
-      //CurrrentInstruction = new InstructionResult(instruction);
     }
 
     public uint ProcessId { get; private set; }
@@ -24,6 +20,5 @@ namespace MCP.Server.McpTools.Results
     public ulong ImageBase { get; private set; }
     public ulong EntryPoint { get; private set; }
     public ContextResult Context { get; private set; }
-    //public InstructionResult CurrrentInstruction { get; private set; }
   }
 }

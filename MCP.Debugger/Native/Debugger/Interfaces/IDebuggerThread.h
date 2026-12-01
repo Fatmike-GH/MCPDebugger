@@ -6,6 +6,7 @@
 #include "..\Commands\DisassembleResult.h"
 #include "..\Commands\ReadMemoryResult.h"
 #include "..\Commands\TryResolveStringResult.h"
+#include "..\DebuggeeWindow.h"
 
 namespace MCP::Native::Debugger::Interfaces
 {
@@ -24,8 +25,11 @@ namespace MCP::Native::Debugger::Interfaces
   public:
     virtual ~IDebuggerThread() = default;
 
-    /// <summary>Launches the executable under the debugger. False when it could not be started.</summary>
-    virtual bool Start(const std::string& path) = 0;
+    /// <summary>
+    /// Launches the executable under the debugger, its console window shown as window says. False when it could
+    /// not be started.
+    /// </summary>
+    virtual bool Start(const std::string& path, DebuggeeWindow window) = 0;
 
     virtual Commands::CommandResult Stop() = 0;
     virtual Commands::CommandResult Continue() = 0;

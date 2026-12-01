@@ -1,5 +1,4 @@
 using MCP.Debugger;
-using MCP.Debugger.Types.Disassembler;
 using MCP.Debugger.Types.EventArgs;
 using MCP.Debugger.Types.Interop;
 using MCP.Server.Interfaces.McpTools.Execution;
@@ -120,48 +119,6 @@ namespace MCP.Server.Tests.McpTools.Execution
 
       // Assert
       Assert.That(instructionPointer, Is.EqualTo(BreakpointAddress));
-    }
-
-    [Test]
-    public void DisassembleInstruction_SeveralInstructions_ReturnsTheFirst()
-    {
-      // Arrange
-      var first = new Instruction(BreakpointAddress, 1, "push ebp");
-      var second = new Instruction(BreakpointAddress + 1, 2, "mov ebp, esp");
-      _service.Setup(service => service.Disassemble(BreakpointAddress, 16))
-              .Returns(new List<Instruction> { first, second });
-
-      // Act
-      Instruction instruction = _executionControl.DisassembleInstruction(BreakpointAddress);
-
-      // Assert
-      Assert.That(instruction, Is.SameAs(first));
-    }
-
-    [Test]
-    public void DisassembleInstruction_NoInstruction_ReturnsNull()
-    {
-      // Arrange
-      _service.Setup(service => service.Disassemble(BreakpointAddress, 16)).Returns(new List<Instruction>());
-
-      // Act
-      Instruction instruction = _executionControl.DisassembleInstruction(BreakpointAddress);
-
-      // Assert
-      Assert.That(instruction, Is.Null);
-    }
-
-    [Test]
-    public void DisassembleInstruction_NullList_ReturnsNull()
-    {
-      // Arrange
-      _service.Setup(service => service.Disassemble(BreakpointAddress, 16)).Returns((IEnumerable<Instruction>)null);
-
-      // Act
-      Instruction instruction = _executionControl.DisassembleInstruction(BreakpointAddress);
-
-      // Assert
-      Assert.That(instruction, Is.Null);
     }
 
     [Test]

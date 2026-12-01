@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using MCP.Debugger.Types.EventArgs;
 using MCP.Debugger.Types.Interop;
+using MCP.Debugger.Types.Launch;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MCP.Debugger.IntegrationTests.TestHelpers
@@ -59,13 +60,15 @@ namespace MCP.Debugger.IntegrationTests.TestHelpers
 
     /// <summary>
     /// Creates the service the way an executable obtains it: from a container that holds a console dispatcher
-    /// and the registrations of the debugger assembly. No debuggee is started yet.
+    /// and the registrations of the debugger assembly. No debuggee is started yet. Every debuggee starts with its
+    /// console window minimized and without the keyboard focus, so a test run does not take the focus from the
+    /// person working on the machine.
     /// </summary>
     public DebugSession()
     {
       var serviceCollection = new ServiceCollection();
       serviceCollection.AddSingleton<IDispatcher, ConsoleDispatcher>();
-      serviceCollection.AddDebuggerService();
+      serviceCollection.AddDebuggerService(DebuggeeWindow.MinimizedWithoutFocus);
       _serviceProvider = serviceCollection.BuildServiceProvider();
 
       _service = _serviceProvider.GetRequiredService<IDebuggerService>();

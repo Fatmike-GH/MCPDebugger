@@ -42,7 +42,7 @@ namespace MCP::Native::Debugger
     Debugger& operator=(Debugger&&) = delete;
 
     bool IsRunning() const override;
-    bool Start(const std::string& path, std::string& error) override;
+    bool Start(const std::string& path, DebuggeeWindow window, std::string& error) override;
 
     Commands::CommandResult Stop() override;
     Commands::CommandResult Continue() override;

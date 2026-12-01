@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using MCP.Debugger;
+using MCP.Debugger.Types.Launch;
 using MCP.Server.Interfaces.McpTools.Execution;
 using MCP.Server.Interfaces.McpTools.Formatting;
 using MCP.Server.McpTools;
@@ -18,7 +19,8 @@ namespace MCP.Server
   {
     static void Main(string[] args)
     {
-      Task.Run(async () => await new Program().Start()).Wait();
+      DebuggeeWindow debuggeeWindow = CommandLine.ReadDebuggeeWindow(args);
+      Task.Run(async () => await new Program().Start(debuggeeWindow)).Wait();
     }
 
     /// <summary>
@@ -28,10 +30,11 @@ namespace MCP.Server
     /// When one of the two streams is null, standard input and output are used instead of them. Nothing may be
     /// written to the console here: with that transport the standard output is the protocol channel.
     /// </remarks>
+    /// <param name="debuggeeWindow">How the console window of every debuggee the server launches is shown.</param>
     /// <param name="inputStream">Stream the requests are read from.</param>
     /// <param name="outputStream">Stream the answers are written to.</param>
     /// <returns>A task that completes when the server stopped.</returns>
-    public async Task Start(System.IO.Stream inputStream = null, System.IO.Stream outputStream = null)
+    public async Task Start(DebuggeeWindow debuggeeWindow, System.IO.Stream inputStream = null, System.IO.Stream outputStream = null)
     {
       var serviceCollection = new ServiceCollection();
 
@@ -41,7 +44,7 @@ namespace MCP.Server
       // formatter - keep nothing between two calls; they are singletons because the one tool object holds them
       // for the whole process and the execution control holds the one debugger service.
       serviceCollection.AddSingleton<IDispatcher, ConsoleDispatcher>();
-      serviceCollection.AddDebuggerService();
+      serviceCollection.AddDebuggerService(debuggeeWindow);
       serviceCollection.AddSingleton<IDelay, TaskDelay>();
       serviceCollection.AddSingleton<IExecutionControl, ExecutionControl>();
       serviceCollection.AddSingleton<IMemoryFormatter, MemoryFormatter>();

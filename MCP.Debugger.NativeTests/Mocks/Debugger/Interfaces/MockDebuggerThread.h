@@ -10,7 +10,7 @@ namespace MCP::Native::Tests::Mocks::Debugger::Interfaces
   class MockDebuggerThread : public MCP::Native::Debugger::Interfaces::IDebuggerThread
   {
   public:
-    MOCK_METHOD(bool, Start, (const std::string& path), (override));
+    MOCK_METHOD(bool, Start, (const std::string& path, MCP::Native::Debugger::DebuggeeWindow window), (override));
     MOCK_METHOD(MCP::Native::Debugger::Commands::CommandResult, Stop, (), (override));
     MOCK_METHOD(MCP::Native::Debugger::Commands::CommandResult, Continue, (), (override));
     MOCK_METHOD(MCP::Native::Debugger::Commands::CommandResult, StepInto, (), (override));
