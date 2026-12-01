@@ -198,6 +198,10 @@
     <RootNamespace>MCPDebugger</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Visual Studio's Test Explorer treats every C++ project as a test source unless it is marked otherwise.
+         This one builds a .NET assembly without a test host, and handing it to the test platform aborts the
+         discovery of all tests in the solution. -->
+    <IsTestProject>false</IsTestProject>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">

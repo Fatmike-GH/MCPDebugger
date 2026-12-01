@@ -340,6 +340,9 @@ namespace MCP::Native::Tests::Debugger
     EXPECT_TRUE(WaitForResult(first, "the first caller to be released"));
   }
 
+  // No custom name generator: the Google Test adapter of Visual Studio recognises a parameterized test only by
+  // Google Test's numeric instance names (".../0") and finds no source location for any other name. PrintTo still
+  // shows the case name next to the index.
   INSTANTIATE_TEST_SUITE_P(
     EndingCommands,
     DebuggerCommandQueueProcessingEndTests,
@@ -347,8 +350,7 @@ namespace MCP::Native::Tests::Debugger
       ProcessingEndCase{ "Continue", CommandType::CMD_CONTINUE, [](IDebuggerCommandQueue& queue) { queue.Continue(); } },
       ProcessingEndCase{ "StepInto", CommandType::CMD_STEP_INTO, [](IDebuggerCommandQueue& queue) { queue.StepInto(); } },
       ProcessingEndCase{ "StepOver", CommandType::CMD_STEP_OVER, [](IDebuggerCommandQueue& queue) { queue.StepOver(); } },
-      ProcessingEndCase{ "Stop", CommandType::CMD_STOP, [](IDebuggerCommandQueue& queue) { queue.Stop(); } }),
-    [](const ::testing::TestParamInfo<ProcessingEndCase>& info) { return std::string(info.param.Name); });
+      ProcessingEndCase{ "Stop", CommandType::CMD_STOP, [](IDebuggerCommandQueue& queue) { queue.Stop(); } }));
 
   /// <summary>
   /// One command that resumes the debuggee: its type and how a client posts it and learns whether the debugger
@@ -458,12 +460,12 @@ namespace MCP::Native::Tests::Debugger
     EXPECT_FALSE(WaitForResult(second, "the caller of the second resuming command to be released"));
   }
 
+  // Numeric instance names, as for the processing end cases: the Visual Studio adapter needs them to find the test.
   INSTANTIATE_TEST_SUITE_P(
     ResumingCommands,
     DebuggerCommandQueueResumingCommandTests,
     ::testing::Values(
       ResumingCommandCase{ "Continue", CommandType::CMD_CONTINUE, [](IDebuggerCommandQueue& queue) { return queue.Continue().IsSuccessful(); } },
       ResumingCommandCase{ "StepInto", CommandType::CMD_STEP_INTO, [](IDebuggerCommandQueue& queue) { return queue.StepInto().IsSuccessful(); } },
-      ResumingCommandCase{ "StepOver", CommandType::CMD_STEP_OVER, [](IDebuggerCommandQueue& queue) { return queue.StepOver().IsSuccessful(); } }),
-    [](const ::testing::TestParamInfo<ResumingCommandCase>& info) { return std::string(info.param.Name); });
+      ResumingCommandCase{ "StepOver", CommandType::CMD_STEP_OVER, [](IDebuggerCommandQueue& queue) { return queue.StepOver().IsSuccessful(); } }));
 }
