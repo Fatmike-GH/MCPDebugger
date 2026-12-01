@@ -80,7 +80,8 @@ namespace MCP.Server.McpTools
         var instruction = _executionControl.DisassembleInstruction(_executionControl.GetInstructionPointer(context));
 
         this.Started = true;
-        return new DebuggerStartResult(processId, threadId, (ulong)imageBase, (ulong)entryPoint, context, instruction);
+        return new DebuggerStartResult(processId, threadId, AddressValue.ToUnsigned(imageBase),
+                                       AddressValue.ToUnsigned(entryPoint), context, instruction);
       });
     }
 

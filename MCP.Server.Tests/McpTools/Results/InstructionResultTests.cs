@@ -21,5 +21,18 @@ namespace MCP.Server.Tests.McpTools.Results
       Assert.That(result.InstructionLength, Is.EqualTo(2u));
       Assert.That(result.Disassembly, Is.EqualTo("mov eax, ebx"));
     }
+
+    [Test]
+    public void Constructor_AddressAtOrAbove2GB_ReportsItUnsigned()
+    {
+      // Arrange
+      var instruction = new Instruction(TestAddresses.High, 1, "nop");
+
+      // Act
+      var result = new InstructionResult(instruction);
+
+      // Assert
+      Assert.That(result.VirtualAdress, Is.EqualTo(TestAddresses.HighValue));
+    }
   }
 }

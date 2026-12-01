@@ -6,7 +6,7 @@ namespace MCP.Server.McpTools.Results
   {
     public InstructionResult(Instruction instruction)
     {
-      this.VirtualAdress = (ulong)instruction.VirtualAdress.ToInt64();
+      this.VirtualAdress = AddressValue.ToUnsigned(instruction.VirtualAdress);
       this.InstructionLength = instruction.InstructionLength;
       this.Disassembly = instruction.Disassembly;
     }

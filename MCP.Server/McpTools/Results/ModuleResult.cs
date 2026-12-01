@@ -8,8 +8,8 @@ namespace MCP.Server.McpTools.Results
     {
       this.ProcessId = module.ProcessId;
       this.ModuleName = module.ModuleName;
-      this.ModuleHandle = (ulong)module.ModuleHandle.ToInt64();
-      this.BaseAddress = (ulong)module.BaseAddress.ToInt64();
+      this.ModuleHandle = AddressValue.ToUnsigned(module.ModuleHandle);
+      this.BaseAddress = AddressValue.ToUnsigned(module.BaseAddress);
 #if X64
       this.FormattedBaseAddress = $"0x{this.BaseAddress:X16}";
 #else

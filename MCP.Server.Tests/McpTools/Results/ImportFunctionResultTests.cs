@@ -48,5 +48,20 @@ namespace MCP.Server.Tests.McpTools.Results
       // Assert
       Assert.That(result.FormattedIATEntryAddress, Is.EqualTo(TestAddresses.SampleFormatted));
     }
+
+    [Test]
+    public void Constructor_AddressAtOrAbove2GB_ReportsItUnsigned()
+    {
+      // Arrange
+      ModuleImportFunction importFunction = CreateImportFunction();
+      importFunction.IATEntryAddress = TestAddresses.High;
+
+      // Act
+      var result = new ImportFunctionResult(importFunction);
+
+      // Assert
+      Assert.That(result.IATEntryAddress, Is.EqualTo(TestAddresses.HighValue));
+      Assert.That(result.FormattedIATEntryAddress, Is.EqualTo(TestAddresses.HighFormatted));
+    }
   }
 }

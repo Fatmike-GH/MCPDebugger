@@ -9,7 +9,7 @@ namespace MCP.Server.McpTools.Results
       this.Name = moduleImportFunction.Name;
       this.Ordinal = moduleImportFunction.Ordinal;
       this.ImportByName = moduleImportFunction.ImportByName;
-      this.IATEntryAddress = (ulong)moduleImportFunction.IATEntryAddress.ToInt64();
+      this.IATEntryAddress = AddressValue.ToUnsigned(moduleImportFunction.IATEntryAddress);
 #if X64
       this.FormattedIATEntryAddress = $"0x{this.IATEntryAddress:X16}";
 #else

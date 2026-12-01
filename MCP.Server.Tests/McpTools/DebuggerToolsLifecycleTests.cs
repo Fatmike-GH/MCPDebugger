@@ -62,6 +62,20 @@ namespace MCP.Server.Tests.McpTools
     }
 
     [Test]
+    public void Debugger_Start_ImageBaseAndEntryPointAtOrAbove2GB_ReportsThemUnsigned()
+    {
+      // Arrange
+      _harness.SetupStartSucceedsAt(TestAddresses.High, TestAddresses.High + 0x1000);
+
+      // Act
+      DebuggerStartResult result = _harness.Tools.Debugger_Start(DebuggerToolsHarness.SamplePath);
+
+      // Assert
+      Assert.That(result.ImageBase, Is.EqualTo(TestAddresses.HighValue));
+      Assert.That(result.EntryPoint, Is.EqualTo(TestAddresses.HighValue + 0x1000));
+    }
+
+    [Test]
     public void Debugger_Start_Path_PassesItToTheService()
     {
       // Arrange

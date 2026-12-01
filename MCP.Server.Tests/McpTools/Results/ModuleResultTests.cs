@@ -35,5 +35,20 @@ namespace MCP.Server.Tests.McpTools.Results
       // Assert
       Assert.That(result.FormattedBaseAddress, Is.EqualTo(TestAddresses.SampleFormatted));
     }
+
+    [Test]
+    public void Constructor_AddressAtOrAbove2GB_ReportsItUnsigned()
+    {
+      // Arrange
+      var module = new Module(4711, "example.exe", TestAddresses.High, TestAddresses.High, 0x1000);
+
+      // Act
+      var result = new ModuleResult(module);
+
+      // Assert
+      Assert.That(result.ModuleHandle, Is.EqualTo(TestAddresses.HighValue));
+      Assert.That(result.BaseAddress, Is.EqualTo(TestAddresses.HighValue));
+      Assert.That(result.FormattedBaseAddress, Is.EqualTo(TestAddresses.HighFormatted));
+    }
   }
 }

@@ -48,5 +48,20 @@ namespace MCP.Server.Tests.McpTools.Results
       // Assert
       Assert.That(result.FormattedVirtualAddress, Is.EqualTo(TestAddresses.SampleFormatted));
     }
+
+    [Test]
+    public void Constructor_AddressAtOrAbove2GB_ReportsItUnsigned()
+    {
+      // Arrange
+      ModuleExport export = CreateExport();
+      export.VirtualAddress = TestAddresses.High;
+
+      // Act
+      var result = new ExportResult(export);
+
+      // Assert
+      Assert.That(result.VirtualAddress, Is.EqualTo(TestAddresses.HighValue));
+      Assert.That(result.FormattedVirtualAddress, Is.EqualTo(TestAddresses.HighFormatted));
+    }
   }
 }

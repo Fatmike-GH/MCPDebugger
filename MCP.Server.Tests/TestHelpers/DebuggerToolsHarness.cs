@@ -87,6 +87,26 @@ namespace MCP.Server.Tests.TestHelpers
       SetupStart().Returns(new StartAnswer(WriteStartedSession));
     }
 
+    /// <summary>
+    /// Lets the next start of the mocked service succeed like <see cref="SetupStartSucceeds"/>, but with the given
+    /// image base and entry point.
+    /// </summary>
+    /// <param name="imageBase">The image base the service hands back.</param>
+    /// <param name="entryPoint">The entry point the service hands back.</param>
+    public void SetupStartSucceedsAt(nint imageBase, nint entryPoint)
+    {
+      SetupStart().Returns(new StartAnswer(
+        (string path, ref string error, ref uint processId, ref uint threadId, ref nint startedImageBase,
+         ref nint startedEntryPoint, ref CONTEXT context) =>
+        {
+          WriteStartedSession(path, ref error, ref processId, ref threadId, ref startedImageBase,
+                              ref startedEntryPoint, ref context);
+          startedImageBase = imageBase;
+          startedEntryPoint = entryPoint;
+          return true;
+        }));
+    }
+
     /// <summary>Lets the next start of the mocked service fail.</summary>
     /// <param name="error">The reason the service reports.</param>
     public void SetupStartFails(string error)

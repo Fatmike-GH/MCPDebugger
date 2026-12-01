@@ -7,7 +7,7 @@ namespace MCP.Server.McpTools.Results
     public SectionResult(ModuleSection moduleSection)
     {
       this.Name = moduleSection.Name;
-      this.BaseAddress = (ulong)moduleSection.BaseAddress.ToInt64();
+      this.BaseAddress = AddressValue.ToUnsigned(moduleSection.BaseAddress);
 #if X64
       this.FormattedBaseAddress = $"0x{this.BaseAddress:X16}";
 #else

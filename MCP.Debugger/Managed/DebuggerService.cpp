@@ -167,7 +167,10 @@ namespace MCP::Debugger
     auto instructions = nresult.GetInstructions();
     for (auto& ninstruction : *instructions)
     {
-      System::IntPtr virtualAdress = System::IntPtr(static_cast<long long>(ninstruction.VA));
+      // The address goes in as a pointer: the Int64 constructor throws in a 32-bit process for addresses at or
+      // above 2 GB, the pointer constructor keeps the bits on both platforms. The integer-to-pointer cast only
+      // changes the type, the value is never dereferenced here.
+      System::IntPtr virtualAdress = System::IntPtr(reinterpret_cast<void*>(ninstruction.VA));
       System::UInt32 instructionLength = ninstruction.InstructionLength;
       System::String^ disassembly = msclr::interop::marshal_as<System::String^>(ninstruction.Disassembly);
 

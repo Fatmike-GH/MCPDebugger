@@ -8,7 +8,7 @@ namespace MCP.Server.McpTools.Results
     {
       this.Name = moduleExport.Name;
       this.ForwardedName = moduleExport.ForwardedName;
-      this.VirtualAddress = (ulong)moduleExport.VirtualAddress.ToInt64();
+      this.VirtualAddress = AddressValue.ToUnsigned(moduleExport.VirtualAddress);
 #if X64
       this.FormattedVirtualAddress = $"0x{this.VirtualAddress:X16}";
 #else
