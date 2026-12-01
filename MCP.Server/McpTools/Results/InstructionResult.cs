@@ -7,18 +7,18 @@ namespace MCP.Server.McpTools.Results
     public InstructionResult(Instruction instruction)
     {
       this.VirtualAdress = (ulong)instruction.VirtualAdress.ToInt64();
-#if X64
-      //this.FormattedVirtualAddress = $"0x{this.VirtualAdress:X16}";
-#else
-      //this.FormattedVirtualAddress = $"0x{this.VirtualAdress:X8}";
-#endif
-      //this.InstructionLength = instruction.InstructionLength;
+      this.InstructionLength = instruction.InstructionLength;
       this.Disassembly = instruction.Disassembly;
     }
 
     public ulong VirtualAdress { get; private set; }
-    //public string FormattedVirtualAddress { get; private set; }
-    //public uint InstructionLength { get; private set; }
+
+    /// <summary>
+    /// Size of the entry in bytes: the decoded instruction, or 1 for a byte that is no instruction. The next entry
+    /// starts at <see cref="VirtualAdress"/> plus this length.
+    /// </summary>
+    public uint InstructionLength { get; private set; }
+
     public string Disassembly { get; private set; }
   }
 }

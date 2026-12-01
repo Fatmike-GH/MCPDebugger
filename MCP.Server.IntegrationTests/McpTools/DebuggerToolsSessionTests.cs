@@ -81,11 +81,18 @@ namespace MCP.Server.IntegrationTests.McpTools
       JsonElement disassembly = Success(await server.CallAsync(ToolNames.Disassemble, new() { ["va"] = entryPoint, ["length"] = DisassemblyLength }, cancellationToken));
 
       // Assert
-      List<ulong> instructionAddresses = disassembly.GetProperty("instructions").EnumerateArray()
-        .Select(instruction => instruction.GetProperty("virtualAdress").GetUInt64())
+      List<(ulong Address, uint Length)> instructions = disassembly.GetProperty("instructions").EnumerateArray()
+        .Select(instruction => (instruction.GetProperty("virtualAdress").GetUInt64(), instruction.GetProperty("instructionLength").GetUInt32()))
         .ToList();
-      Assert.That(instructionAddresses, Has.Count.GreaterThan(1));
-      Assert.That(instructionAddresses[0], Is.EqualTo(entryPoint));
+      Assert.That(instructions, Has.Count.GreaterThan(1));
+      Assert.That(instructions[0].Address, Is.EqualTo(entryPoint));
+      Assert.That(instructions.Select(instruction => instruction.Length), Is.All.Positive);
+      // The entries cover the range without gaps: each one starts where the one before it ends.
+      for (int index = 1; index < instructions.Count; index++)
+      {
+        Assert.That(instructions[index].Address, Is.EqualTo(instructions[index - 1].Address + instructions[index - 1].Length),
+                    $"Entry {index} does not start behind entry {index - 1}.");
+      }
 
       // Act: read memory at the image base
       JsonElement memory = Success(await server.CallAsync(ToolNames.ReadMemory, new() { ["va"] = imageBase, ["size"] = 2 }, cancellationToken));
@@ -100,7 +107,7 @@ namespace MCP.Server.IntegrationTests.McpTools
       // Assert
       // Stepping over the first instruction at the entry point - a call in the 32-bit sample target, a plain
       // instruction in the 64-bit one - ends at the second instruction of the disassembly in both cases.
-      Assert.That(InstructionPointer(afterStepOver), Is.EqualTo(instructionAddresses[1]));
+      Assert.That(InstructionPointer(afterStepOver), Is.EqualTo(instructions[1].Address));
 
       // Act: stop
       CallToolResult stop = await server.CallAsync(ToolNames.Stop, NoArguments, cancellationToken);

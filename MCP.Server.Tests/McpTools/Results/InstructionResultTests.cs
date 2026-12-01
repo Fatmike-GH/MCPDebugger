@@ -8,7 +8,7 @@ namespace MCP.Server.Tests.McpTools.Results
   public class InstructionResultTests
   {
     [Test]
-    public void Constructor_Instruction_MapsAddressAndDisassembly()
+    public void Constructor_Instruction_MapsAddressLengthAndDisassembly()
     {
       // Arrange
       var instruction = new Instruction(new IntPtr(TestAddresses.Sample), 2, "mov eax, ebx");
@@ -18,6 +18,7 @@ namespace MCP.Server.Tests.McpTools.Results
 
       // Assert
       Assert.That(result.VirtualAdress, Is.EqualTo((ulong)TestAddresses.Sample));
+      Assert.That(result.InstructionLength, Is.EqualTo(2u));
       Assert.That(result.Disassembly, Is.EqualTo("mov eax, ebx"));
     }
   }
