@@ -43,16 +43,6 @@ namespace MCP.Server.McpTools.Execution
     }
 
     /// <inheritdoc/>
-    public nint GetInstructionPointer(CONTEXT context)
-    {
-#if X64
-      return (nint)context.Rip;
-#else
-      return (nint)context.Eip;
-#endif
-    }
-
-    /// <inheritdoc/>
     public void Continue()
     {
       EnsureRunning();
@@ -184,6 +174,18 @@ namespace MCP.Server.McpTools.Execution
       {
         unsubscribe(handler);
       }
+    }
+
+    /// <summary>Reads the instruction pointer of a thread context of this build's bitness.</summary>
+    /// <param name="context">The thread context of a stop.</param>
+    /// <returns>The address of the next instruction to execute.</returns>
+    private static nint GetInstructionPointer(CONTEXT context)
+    {
+#if X64
+      return (nint)context.Rip;
+#else
+      return (nint)context.Eip;
+#endif
     }
 
     /// <summary>Rejects a call that needs a running session.</summary>

@@ -3,7 +3,7 @@ using MCP.Server.McpTools.Converters;
 
 namespace MCP.Server.Tests.McpTools.Converters
 {
-  /// <summary>Byte arrays as JSON arrays of numbers, in both directions.</summary>
+  /// <summary>Byte arrays written as JSON arrays of numbers; reading them back is refused.</summary>
   public class ByteArrayAsNumbersConverterTests
   {
     /// <summary>Serializer settings with the converter under test as the only converter.</summary>
@@ -51,46 +51,25 @@ namespace MCP.Server.Tests.McpTools.Converters
     }
 
     [Test]
-    public void Read_ArrayOfNumbers_ReturnsTheBytes()
+    public void Read_ArrayOfNumbers_ThrowsNotSupportedException()
     {
       // Act
-      byte[] bytes = JsonSerializer.Deserialize<byte[]>("[0,7,255]", _options);
+      NotSupportedException caught = Assert.Throws<NotSupportedException>(
+        () => JsonSerializer.Deserialize<byte[]>("[0,7,255]", _options));
 
-      // Assert
-      Assert.That(bytes, Is.EqualTo(new byte[] { 0, 7, 255 }));
+      // Assert: the serializer appends the member type and path to the converter's text
+      Assert.That(caught.Message,
+                  Does.StartWith("ByteArrayAsNumbersConverter only writes byte arrays; reading them is not supported."));
     }
 
     [Test]
-    public void Read_Null_ReturnsNull()
+    public void Read_Null_ReturnsNullWithoutCallingTheConverter()
     {
-      // Act
+      // Act: the serializer handles a JSON null itself because the converter does not take over null handling
       byte[] bytes = JsonSerializer.Deserialize<byte[]>("null", _options);
 
       // Assert
       Assert.That(bytes, Is.Null);
-    }
-
-    [Test]
-    public void Read_String_ThrowsExpectedArray()
-    {
-      // Act
-      JsonException caught = Assert.Throws<JsonException>(
-        () => JsonSerializer.Deserialize<byte[]>("\"AQI=\"", _options));
-
-      // Assert
-      Assert.That(caught.Message, Is.EqualTo("Expected array."));
-    }
-
-    [TestCase("[256]")]
-    [TestCase("[-1]")]
-    public void Read_NumberOutsideByteRange_ThrowsExpectedByte(string json)
-    {
-      // Act
-      JsonException caught = Assert.Throws<JsonException>(
-        () => JsonSerializer.Deserialize<byte[]>(json, _options));
-
-      // Assert
-      Assert.That(caught.Message, Is.EqualTo("Expected byte."));
     }
   }
 }

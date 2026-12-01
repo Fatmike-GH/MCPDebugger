@@ -4,8 +4,7 @@ using ModelContextProtocol;
 namespace MCP.Server.Interfaces.McpTools.Execution
 {
   /// <summary>
-  /// Lets the debuggee run to its next stop and waits for that stop, and reads from a stop what the tools
-  /// report about it.
+  /// Lets the debuggee run to its next stop and waits for that stop.
   /// </summary>
   /// <remarks>
   /// <para>
@@ -27,11 +26,6 @@ namespace MCP.Server.Interfaces.McpTools.Execution
   /// </remarks>
   public interface IExecutionControl
   {
-    /// <summary>Reads the instruction pointer of a thread context of this build's bitness.</summary>
-    /// <param name="context">The thread context of a stop.</param>
-    /// <returns>The address of the next instruction to execute.</returns>
-    nint GetInstructionPointer(CONTEXT context);
-
     /// <summary>Lets the stopped debuggee run on without waiting for its next stop.</summary>
     /// <exception cref="McpException">
     /// No session is running, or the debuggee is not stopped. Both are thrown by the call itself.

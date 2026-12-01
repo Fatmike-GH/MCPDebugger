@@ -109,19 +109,6 @@ namespace MCP.Server.Tests.McpTools.Execution
     }
 
     [Test]
-    public void GetInstructionPointer_ContextOfThisBitness_ReturnsItsInstructionPointer()
-    {
-      // Arrange
-      CONTEXT context = TestContexts.AtInstructionPointer(BreakpointAddress);
-
-      // Act
-      nint instructionPointer = _executionControl.GetInstructionPointer(context);
-
-      // Assert
-      Assert.That(instructionPointer, Is.EqualTo(BreakpointAddress));
-    }
-
-    [Test]
     public void Continue_DebuggeeStopped_ContinuesTheService()
     {
       // Act
