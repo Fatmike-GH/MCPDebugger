@@ -95,7 +95,7 @@ namespace MCP::Native::Tests::Disassembler
     /// Matches a list entry by its address, its length and its text - the whole text, or what a matcher says
     /// about it.
     /// </summary>
-    static Matcher<const Instruction&> IsEntry(DWORD_PTR address, DWORD_PTR length, const Matcher<const std::string&>& text)
+    static Matcher<const Instruction&> IsEntry(DWORD_PTR address, DWORD length,const Matcher<const std::string&>& text)
     {
       return AllOf(Field("VA", &Instruction::VA, address),
                    Field("InstructionLength", &Instruction::InstructionLength, length),
@@ -172,7 +172,7 @@ namespace MCP::Native::Tests::Disassembler
   {
     // Arrange: push of a 32-bit value that is large enough to be an address
     const DWORD_PTR pushedAddress = 0x403228;
-    const DWORD_PTR pushLength = 5;
+    const DWORD pushLength = 5;
     ExpectRangeRead({ 0x68, 0x28, 0x32, 0x40, 0x00 });
     EXPECT_CALL(_symbolResolver, Resolve(_process, ProcessId, pushedAddress)).WillOnce(Return("<Target>"));
 
@@ -187,7 +187,7 @@ namespace MCP::Native::Tests::Disassembler
   TEST_F(DisassemblerTests, DisassembleLooksUpTheTargetOfARelativeCallAtItsAbsoluteAddress)
   {
     // Arrange: a call whose target lies 0x10 bytes behind the instruction that follows the call
-    const DWORD_PTR callLength = 5;
+    const DWORD callLength = 5;
     const DWORD_PTR displacement = 0x10;
     ExpectRangeRead({ 0xE8, 0x10, 0x00, 0x00, 0x00 });
     EXPECT_CALL(_symbolResolver, Resolve(_process, ProcessId, StartAddress + callLength + displacement)).WillOnce(Return("<Target>"));
@@ -206,7 +206,7 @@ namespace MCP::Native::Tests::Disassembler
     // large enough to be an address
     const DWORD_PTR memoryAddress = 0x403228;
     const DWORD_PTR valueAddress = 0x404000;
-    const DWORD_PTR movLength = 11;
+    const DWORD movLength = 11;
     ExpectRangeRead({ 0xC7, 0x04, 0x25, 0x28, 0x32, 0x40, 0x00, 0x00, 0x40, 0x40, 0x00 });
     EXPECT_CALL(_symbolResolver, Resolve(_process, ProcessId, memoryAddress)).WillOnce(Return("<Memory>"));
     EXPECT_CALL(_symbolResolver, Resolve(_process, ProcessId, valueAddress)).WillOnce(Return("<Value>"));
@@ -224,7 +224,7 @@ namespace MCP::Native::Tests::Disassembler
   TEST_F(DisassemblerTests, DisassembleLooksUpAMemoryOperandRelativeToTheInstructionPointerWhenItIsNotTheFirstOperand)
   {
     // Arrange: mov rax, [rip+0x10] - the operand designates the address 0x10 bytes behind the next instruction
-    const DWORD_PTR movLength = 7;
+    const DWORD movLength = 7;
     const DWORD_PTR displacement = 0x10;
     ExpectRangeRead({ 0x48, 0x8B, 0x05, 0x10, 0x00, 0x00, 0x00 });
     EXPECT_CALL(_symbolResolver, Resolve(_process, ProcessId, StartAddress + movLength + displacement)).WillOnce(Return("<Target>"));
@@ -240,7 +240,7 @@ namespace MCP::Native::Tests::Disassembler
   TEST_F(DisassemblerTests, DisassembleLooksUpTheSlotACallThroughMemoryRelativeToTheInstructionPointerReads)
   {
     // Arrange: call [rip+0x10] - the form a call of an imported function takes in 64-bit code
-    const DWORD_PTR callLength = 6;
+    const DWORD callLength = 6;
     const DWORD_PTR displacement = 0x10;
     ExpectRangeRead({ 0xFF, 0x15, 0x10, 0x00, 0x00, 0x00 });
     EXPECT_CALL(_symbolResolver, Resolve(_process, ProcessId, StartAddress + callLength + displacement)).WillOnce(Return("<Target>"));

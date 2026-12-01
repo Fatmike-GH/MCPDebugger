@@ -7,7 +7,7 @@ namespace MCP::Native::Disassembler
   struct Instruction
   {
     DWORD_PTR VA;
-    DWORD_PTR InstructionLength;
+    DWORD InstructionLength;
     std::string Disassembly;
   };
 }
